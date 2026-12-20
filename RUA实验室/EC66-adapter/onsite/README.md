@@ -1,3 +1,5 @@
+现场入口请看 [现场说明](现场说明.md)。直连 DeepSeek 仿真记录见 deepseek_results.json。以下为原 WorkBuddy 复跑说明。
+
 # RUA · EC66 双物体 MuJoCo 实验
 
 打开 实验报告.html 查看结果和双视角视频。全程不连接实验室。
@@ -21,3 +23,4 @@ scene_pair.py 创建两个自由物体，使用模拟相机颜色分割和已知
 ## 单物体对照
 
 simulate.py 录制规则策略视频 grasp.mp4。simulate.py --benchmark 运行 10 个起点和不闭合、抓偏两项负对照。sim_agent.py 默认使用本地 HTTP 测试服务。report.py 与 result.json 仅对应早期无物理的存档回归。当前模型任务以 rua.py 和 decisions.json 为准。
+
