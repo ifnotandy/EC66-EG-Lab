@@ -1,0 +1,134 @@
+{
+  "history": [
+    {
+      "command": {
+        "tool": "point",
+        "u": 412,
+        "v": 480,
+        "height": 20
+      },
+      "status": "ok",
+      "height_mm": 20.0,
+      "gap_mm": 60.0,
+      "pad_N": [
+        0.0,
+        0.0
+      ]
+    },
+    {
+      "command": {
+        "tool": "grip",
+        "gap": 40
+      },
+      "status": "ok",
+      "height_mm": 20.02,
+      "gap_mm": 40.57,
+      "pad_N": [
+        0.51,
+        0.0
+      ]
+    },
+    {
+      "command": {
+        "tool": "shift",
+        "dx": 0,
+        "dy": 0,
+        "dz": 110
+      },
+      "status": "ok",
+      "height_mm": 130.02,
+      "gap_mm": 40.0,
+      "pad_N": [
+        0.0,
+        0.0
+      ]
+    },
+    {
+      "command": {
+        "type": "json_object",
+        "tool": "finish"
+      },
+      "status": "unknown command or fields",
+      "height_mm": 130.02,
+      "gap_mm": 40.0,
+      "pad_N": [
+        0.0,
+        0.0
+      ]
+    },
+    {
+      "command": {
+        "type": "json_object",
+        "tool": "finish"
+      },
+      "status": "unknown command or fields",
+      "height_mm": 130.02,
+      "gap_mm": 40.0,
+      "pad_N": [
+        0.0,
+        0.0
+      ]
+    },
+    {
+      "command": {
+        "type": "json_object",
+        "tool": "point",
+        "u": 412,
+        "v": 480,
+        "height": 20
+      },
+      "status": "unknown command or fields",
+      "height_mm": 130.02,
+      "gap_mm": 40.0,
+      "pad_N": [
+        0.0,
+        0.0
+      ]
+    },
+    {
+      "command": {
+        "tool": "finish"
+      },
+      "status": "finish",
+      "height_mm": 130.02,
+      "gap_mm": 40.0,
+      "pad_N": [
+        0.0,
+        0.0
+      ]
+    }
+  ],
+  "lift_mm": -0.0,
+  "bilateral": false,
+  "success": false,
+  "calls": [
+    {
+      "model": "deepseek-flash",
+      "tokens": 886
+    },
+    {
+      "model": "deepseek-flash",
+      "tokens": 947
+    },
+    {
+      "model": "deepseek-flash",
+      "tokens": 1011
+    },
+    {
+      "model": "deepseek-flash",
+      "tokens": 1076
+    },
+    {
+      "model": "deepseek-flash",
+      "tokens": 1137
+    },
+    {
+      "model": "deepseek-flash",
+      "tokens": 1215
+    },
+    {
+      "model": "deepseek-flash",
+      "tokens": 1268
+    }
+  ]
+}
