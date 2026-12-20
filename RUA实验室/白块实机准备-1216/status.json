@@ -1,0 +1,55 @@
+{
+  "robot": {
+    "configured": true,
+    "host": "192.168.1.200",
+    "firmware": "v2.16.4",
+    "can_read": true,
+    "commissioned": false,
+    "robot_mode": 2,
+    "robot_state": 0,
+    "active_tool": 0,
+    "expected_tool": 0,
+    "tcp_offset_mm_rad": [
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0
+    ],
+    "expected_offset_mm_rad": [
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0
+    ],
+    "tcp_verified": true,
+    "controller_pose_mm_rad": [
+      -361.4658536051557,
+      145.55403722542624,
+      264.8014711485067,
+      3.02478604558433,
+      0.06770662302781952,
+      1.4262650986619694
+    ],
+    "is_stopped": true,
+    "host_received_utc": "2026-12-16T08:26:55.166073+00:00",
+    "error": null
+  },
+  "force": {
+    "values": [
+      0.6782,
+      -1.1138,
+      1.4509,
+      0.0139,
+      -0.0106,
+      -0.0122
+    ],
+    "source": "192.168.1.11:8010",
+    "age_ms": 0.607045,
+    "units": null
+  },
+  "time": "2026-12-16T16:26:55.172915+08:00"
+}

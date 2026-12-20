@@ -1,0 +1,11 @@
+schema: ora.cell-config.v1
+cell_id: andy-ec66-readonly
+robot:
+  environment: ec66
+  model: elite_ec66_eg
+  buses: {arm: "tcp://192.168.1.200:8055"}
+cameras:
+  cam_high: {serial: "036522071980", mount: fixed_world}
+  cam_wrist: {serial: "046122250226", mount: end_effector}
+calibration: "~/Andy/RUA/configs/ec66-unverified.json"
+safety: {operator_present_required: true}
