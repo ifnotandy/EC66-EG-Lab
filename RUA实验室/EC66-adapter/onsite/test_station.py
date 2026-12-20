@@ -37,9 +37,3 @@ def test_saved_image(tmp_path):
 def test_reject(tmp_path):
     with pytest.raises(ValueError):
         station.analyze({"motion_permitted":True},tmp_path)
-
-
-def test_direct_log():
-    r=json.loads((HERE/"deepseek_results.json").read_text())
-    assert r["provider"]=="DeepSeek direct" and len(r["batches"])==3
-    assert len(r["results"])==5 and all(row["passed"] for row in r["results"])

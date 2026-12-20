@@ -51,7 +51,7 @@ def main():
         if not all(r["passed"] for r in report["results"]):
             path=HERE/"failed_episode.json"
         path.write_text(json.dumps(report,indent=2,ensure_ascii=False),encoding="utf8")
-    if all(t["passed"] for t in report["results"]):
+    if args.video and all(t["passed"] for t in report["results"]):
         from task_report import write_report
         write_report(report)
     for x in report["results"]:

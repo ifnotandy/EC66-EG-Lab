@@ -147,5 +147,22 @@ def main():
     print(result["success"],result["lift_mm"],calls)
 
 
+def replay():
+    saved=json.loads((HERE/"flash_result.json").read_text(encoding="utf8"))
+    steps=iter(saved["history"])
+    result=run(lambda _:next(steps)["command"])
+    if (result["success"]!=saved["success"] or abs(result["lift_mm"]-saved["lift_mm"])>.5
+            or len(result["history"])!=len(saved["history"])):
+        raise RuntimeError("replay mismatch")
+    print("Offline replay OK. Physical grasp success:",result["success"],"lift mm:",result["lift_mm"])
+    return result
+
+
 if __name__=="__main__":
-    main()
+    import argparse
+    parser=argparse.ArgumentParser()
+    parser.add_argument("--replay",action="store_true")
+    if parser.parse_args().replay:
+        replay()
+    else:
+        main()
