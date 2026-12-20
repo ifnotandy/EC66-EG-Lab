@@ -1,7 +1,26 @@
 # EC66 现场工作目录
 
-先读 [真机项目交接](../../00-真机项目交接.md)。当前分支 onsite。这个 Git 仓库只管理本目录。上两级为 `RUA实验室/` 文件夹。
+先读 [真机项目交接](../../00-真机项目交接.md)。整个 `实验室-EC66与EG夹爪/` 现在是同一个 Git 仓库，`onsite/` 不再是独立仓库；旧实验历史保留在标签 structured-baseline、flash-simulation（原 onsite 分支历史已并入 main）。
 
-现场使用 `RUA实验室/` 下的 到场检查-只读.cmd。launch.ps1 使用已有虚拟环境执行 station.py，经 SSH 向 Ubuntu 临时发送 station_probe.py。只读检查不会启动模型、定位目标或使能运动。结果在 station_runs/，不提交 Git。
+## 只读采集
 
-本地测试用虚拟环境执行 python -B -m pytest -p no:cacheprovider -q test_station.py。仅使用模拟 SSH 响应及构造的图像，未连接硬件。旧实验仅通过 Git 标签 structured-baseline 和 flash-simulation 管理。不要从历史版本向真实设备复用控制参数。
+现场使用 `RUA实验室/` 下的 到场检查-只读.cmd。launch.ps1 使用已有虚拟环境执行 station.py，经 SSH 向 Ubuntu 临时发送 station_probe.py。只读检查不会启动模型、定位目标或使能运动。结果在 station_runs/，不提交 Git。探针自 2026-12-20 起为 arm、gripper、force、cam_high、cam_wrist 每路附加 `captured_ns`。
+
+## 影子视觉链路（只记录，不下发）
+
+现场确认允许图像外发后，使用 `RUA实验室/` 下的 影子视觉-只读.cmd（或直接 `python -B shadow_loop.py --confirm-upload`）。
+
+- 每轮 `station.query()` 只读探针重新采集两路 RGB + 对齐深度 + 状态，校验各路时间戳、序列号、形状、静止/碰撞/夹爪故障、力读数有效性。
+- 归一化像素坐标同历史约定：`u` 向右、`v` 向下，0..1000；frame_id 形如 `r01-cam_high-abcd1234`，只允许引用本轮 frame_id。
+- 模型 `deepseek-flash`，请求格式与 `flash-simulation:flash.py` 一致（system + user 文本 + 两个 image_url data URL，`response_format` json_object，`thinking` disabled，`max_tokens=300`）。密钥来自 `DEEPSEEK_API_KEY` 或隐藏输入，不落盘、不进日志。
+- 模型每次只输出一个 JSON 工具：`depth`（`depth_query.py` 查该帧该像素深度，检查空洞、邻域有效比例、过期，返回 `ok/reason/depth_mm/xyz_camera_m`）、`select_target`（只记录候选，`executable=false`，原因 `no_verified_calibration`）、`finish`、`abort`。非法 JSON、多余字段、未知相机、过期 frame_id、越界数值一律拒绝并记录原因。
+- 每次运行新建 `shadow_runs/日期时间/`（不读取旧目录，`exist_ok=False`）：每轮 `round-NN/` 含 `cam_high.png`、`cam_wrist.png`、`*_depth_mm.png`、`observation.json`、`transcript.jsonl`（原始回复、模型名、用量、校验结果、工具返回、拒绝原因），根目录 `summary.json`。
+- 无任何机械臂/夹爪命令路径；不改控制权、不写串口、不发运动指令。没有经核验标定时不产生可执行基座目标。
+
+## 本地测试
+
+虚拟环境执行：
+
+    python -B -m pytest -q -p no:cacheprovider test_station.py test_shadow.py
+
+仅使用模拟 SSH 响应、构造的图像/深度和伪模型客户端，未连接硬件、未调用真实 API。旧实验仅通过 Git 标签 structured-baseline 和 flash-simulation 管理，不要从历史版本向真实设备复用控制参数。

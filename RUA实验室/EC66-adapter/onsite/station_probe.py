@@ -6,6 +6,7 @@ import json
 import os
 from pathlib import Path
 import subprocess
+import time
 import numpy as np
 import cv2
 from ora.cell.adapter import load_adapter
@@ -55,6 +56,9 @@ def main():
                       ("cam_high",lambda:camera(a,"cam_high")),("cam_wrist",lambda:camera(a,"cam_wrist"))]:
         try:
             row=read()
+            if not isinstance(row,dict):
+                raise TypeError("reader did not return an object")
+            row=dict(row,captured_ns=time.time_ns())
             json.dumps(row,allow_nan=False)
             out[name]=row
         except Exception as exc:

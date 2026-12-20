@@ -3,3 +3,4 @@ __pycache__/
 .venv/
 .env
 station_runs/
+shadow_runs/
