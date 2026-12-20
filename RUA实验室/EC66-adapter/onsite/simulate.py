@@ -9,14 +9,15 @@ from sim_session import episode
 from physics import Lab, STEPS, XY
 
 class Video:
-    def __init__(self):
+    def __init__(self, name='grasp', still='lift'):
+        self.name, self.still = name,still
         self.r = self.writer = None
         self.n = 0
 
     def __call__(self, lab):
         if self.r is None:
             self.r=mj.Renderer(lab.m,height=400,width=600)
-            self.writer=ff.write_frames(str(HERE/"grasp.mp4"),(1200,512),fps=25,
+            self.writer=ff.write_frames(str(HERE/(self.name+".mp4")),(1200,512),fps=25,
                                         codec="libx264",quality=8,macro_block_size=1)
             self.writer.send(None)
         img=np.full((512,1200,3),[13,25,39],dtype=np.uint8)
@@ -28,18 +29,18 @@ class Video:
             cv2.putText(img,s,(x,y),cv2.FONT_HERSHEY_SIMPLEX,size,color,1,cv2.LINE_AA)
         mint=(85,221,195)
         label(22,35,"EC66    /    MUJOCO",.67,mint)
-        label(370,35,"01    WORKCELL")
+        label(355,35,"01    WORKCELL" if lab.target=="cube" else "PICK RED / RETURN")
         label(625,35,"02    FINGER CONTACT")
         label(960,35,"SIM   %5.2f s"%lab.d.time,.56,mint)
         label(23,491,lab.phase.upper(),.68,mint)
-        label(317,491,"LIFT   %5.1f mm"%((lab.d.body("cube").xpos[2]-lab.z0)*1000))
+        label(317,491,"LIFT   %5.1f mm"%((lab.d.body(lab.target).xpos[2]-lab.z0)*1000))
         f,_=lab.touch()
         label(625,491,"PAD A   %5.1f N"%f[0])
         label(932,491,"PAD B   %5.1f N"%f[1])
         self.writer.send(img)
         self.n+=1
         if self.n==151:
-            (HERE/"lift.jpg").write_bytes(cv2.imencode(".jpg",img[:,:,::-1])[1].tobytes())
+            (HERE/(self.still+".jpg")).write_bytes(cv2.imencode(".jpg",img[:,:,::-1])[1].tobytes())
 
     def close(self):
         if self.writer:

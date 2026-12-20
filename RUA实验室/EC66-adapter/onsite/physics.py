@@ -12,10 +12,12 @@ STEPS = ("open","approach","descend","close","lift")
 
 
 class Lab:
-    def __init__(self, offset=(0,0)):
-        m = self.m = mj.MjModel.from_xml_path(str(HERE/"ec66.xml"))
+    def __init__(self, offset=(0,0), *, model=None, target="cube"):
+        m = self.m = model if model is not None else mj.MjModel.from_xml_path(str(HERE/"ec66.xml"))
+        self.target = target
+        self.block = "block" if target=="cube" else "red_block"
         d = self.d = mj.MjData(m)
-        if m.neq or m.nmocap or m.nexclude or m.body("cube").dofnum[0]!=6:
+        if m.neq or m.nmocap or m.nexclude or m.body(self.target).dofnum[0]!=6:
             raise Rejected("expected independent free body")
         self.q = solve(seed(),[-.30,.16,.35],ROT)
         d.qpos[:6] = self.q
@@ -28,7 +30,7 @@ class Lab:
         self.phase = "settle"
         mj.mj_forward(m,d)
         self.move(self.q,self.gap,.3)
-        self.z0 = d.body("cube").xpos[2]
+        self.z0 = d.body(self.target).xpos[2]
         self.pre = None
 
     def touch(self):
@@ -38,9 +40,9 @@ class Lab:
         other = False
         for i,c in enumerate(d.contact):
             ids = [m.geom(g).name for g in c.geom]
-            if "block" not in ids:
+            if self.block not in ids:
                 continue
-            pad = ids[1-ids.index("block")]
+            pad = ids[1-ids.index(self.block)]
             if pad not in ("pad_a","pad_b"):
                 other = True
                 continue
@@ -66,8 +68,8 @@ class Lab:
                 self.capture(self)
             if self.phase=="hold":
                 f,both = self.touch()
-                p = d.body("cube").xpos.copy()
-                self.history.append((p[2],both,f,p-d.site("tcp").xpos,d.body("cube").xquat.copy()))
+                p = d.body(self.target).xpos.copy()
+                self.history.append((p[2],both,f,p-d.site("tcp").xpos,d.body(self.target).xquat.copy()))
         self.q, self.gap = q,gap
 
     def step(self,tool,xy=XY):
@@ -78,12 +80,13 @@ class Lab:
             z = {"approach":.318,"descend":.218,"lift":.328}[tool]
             target = solve(self.q,[*xy,z],ROT)
             if tool=="lift":
-                self.pre = (self.d.body("cube").xpos[2], self.d.site("tcp").xpos[2])
+                self.pre = (self.d.body(self.target).xpos[2], self.d.site("tcp").xpos[2])
             self.move(target,self.gap,1.2)
         self.move(self.q,self.gap,.24)
         if tool=="lift":
             self.phase="hold"
             self.move(self.q,self.gap,1.)
+            self.hold_tcp_z = float(self.d.site("tcp").xpos[2])
 
     def verdict(self):
         if len(self.history)!=500:
@@ -91,7 +94,7 @@ class Lab:
         heights,both,forces,rel,quat = map(np.asarray,zip(*self.history))
         drift = np.linalg.norm(rel-rel[0],axis=1).max()
         angle = np.degrees(2*np.arccos(np.clip(abs(quat@quat[0]),0,1))).max()
-        err = abs((heights[-1]-self.pre[0])-(self.d.site("tcp").xpos[2]-self.pre[1]))
+        err = abs((heights[-1]-self.pre[0])-(self.hold_tcp_z-self.pre[1]))
         lift = heights.min()-self.z0
         return dict(success=bool(lift>=.1 and both.all() and drift<.005 and angle<5 and err<.01),
                     lift_mm=round(float(lift*1000),2), contact_steps=int(both.sum()),

@@ -31,6 +31,7 @@ def locate(rgb, lab):
 
 
 class Session:
+    steps = STEPS
     def __init__(self, folder, offset=(0.,0.)):
         self.folder = Path(folder)
         self.lab = Lab(offset)
@@ -69,13 +70,13 @@ class Session:
         return state,[image]
 
     def envelope(self,tool):
-        if self.reason or not self.bound or tool!=STEPS[len(self.done)]:
+        if self.reason or not self.bound or tool!=self.steps[len(self.done)]:
             raise Rejected("unexpected tool or stale observation")
         oid,digest = self.bound
-        if tool in ("open","close"):
-            args = dict(arm="right",gripper=.95 if tool=="open" else .2)
+        if tool in ("open","close","release"):
+            args = dict(arm="right",gripper=.95 if tool in ("open","release") else .2)
         else:
-            args = dict(arm="right",position_m=self.xy+[{"approach":.318,"descend":.218,"lift":.328}[tool]],
+            args = dict(arm="right",position_m=self.xy+[{"approach":.318,"descend":.218,"lift":.328,"lower":.218,"retreat":.318}[tool]],
                         orientation_xyzw=list(ROT))
         return dict(schema=RUNTIME_ACTION_SCHEMA,action_id=oid+"-a",observation_id=oid,
                     bound_observation_sha256=digest,arguments=args,
@@ -84,16 +85,16 @@ class Session:
     def execute(self,action):
         if not self.bound or self.reason:
             raise Rejected("no active observation")
-        tool = STEPS[len(self.done)]
+        tool = self.steps[len(self.done)]
         validate_runtime_action(action)
         if action!=self.envelope(tool):
             raise Rejected("modified action")
         self.bound = None
-        self.lab.step(tool,self.xy)
+        self.lab.step({"lower":"descend","release":"open","retreat":"approach"}.get(tool,tool),self.xy)
         self.done.append(tool)
         row = dict(tool=tool,action=action,sim_seconds=float(self.lab.d.time))
         dump(self.folder/(tool+".json"),row)
-        if tool=="lift":
+        if len(self.done)==len(self.steps):
             self.reason="finished"
         return row
 
