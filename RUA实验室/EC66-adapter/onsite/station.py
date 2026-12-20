@@ -7,8 +7,7 @@ import subprocess
 import sys
 import cv2
 import numpy as np
-from geometry import vision
-from sim_model import HERE
+HERE=Path(__file__).resolve().parent
 
 SERIALS={"cam_high":"036522071980","cam_wrist":"046122250226"}
 
@@ -55,13 +54,6 @@ def analyze(report,folder):
             (folder/(role+".png")).write_bytes(cv2.imencode(".png",bgr)[1].tobytes())
             if cam["low_depth"]:
                 errors[role]="深度有效比例偏低"
-            if role=="cam_high":
-                if any(cam["distortion"]):
-                    raise ValueError("未校正畸变")
-                result=vision.localize(bgr[:,:,::-1],z,np.array(cam["K"]),np.eye(4))
-                report["white_candidate"]={k:result[k] for k in ("uv","surface_above_table_mm","inner_valid")}
-                cv2.drawMarker(bgr,tuple(np.rint(result["uv"]).astype(int)),(0,80,255),cv2.MARKER_CROSS,26,2)
-                (folder/"candidate.png").write_bytes(cv2.imencode(".png",bgr)[1].tobytes())
         except Exception as e:
             errors[role]=str(e)[:200]
         finally:
@@ -85,5 +77,5 @@ if __name__=="__main__":
         print("连接或采集失败，请核对实验室局域网和 Ubuntu 项目环境。",exc)
         sys.exit(1)
     print(json.dumps(report,ensure_ascii=False,indent=2))
-    print("已结束采集。未授权运动。候选点不是抓取坐标。")
+    print("已结束采集。未授权运动。未做目标识别。")
     sys.exit(2 if report["errors"] else 0)

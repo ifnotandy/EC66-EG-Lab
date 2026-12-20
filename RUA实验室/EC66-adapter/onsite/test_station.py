@@ -4,8 +4,6 @@ from types import SimpleNamespace
 import cv2
 import numpy as np
 import pytest
-from geometry import DATA
-from sim_model import HERE
 import station
 
 
@@ -21,15 +19,14 @@ def test_probe_transport(monkeypatch):
     assert station.query()["motion_permitted"] is False
 
 
-def test_saved_image(tmp_path):
-    with np.load(DATA/"validation.npz") as f:
-        def encode(im):
-            return base64.b64encode(cv2.imencode(".png",im)[1]).decode()
-        cam=dict(rgb=encode(f["rgb"][0][:,:,::-1]),depth=encode(f["depth_mm"][0]),
-                 serial=str(f["serial"]),K=f["K"].tolist(),distortion=[],low_depth=False)
+def test_raw_images(tmp_path):
+    def encode(im):
+        return base64.b64encode(cv2.imencode(".png",im)[1]).decode()
+    cam=dict(rgb=encode(np.zeros((480,640,3),np.uint8)),depth=encode(np.ones((480,640),np.uint16)*600),
+             serial=station.SERIALS["cam_high"],low_depth=False)
     report=station.analyze(dict(motion_permitted=False,errors={},cam_high=cam),tmp_path)
-    assert (tmp_path/"candidate.png").is_file()
-    np.testing.assert_allclose(report["white_candidate"]["uv"],[367,161],atol=3)
+    assert (tmp_path/"cam_high.png").is_file() and (tmp_path/"cam_high_depth_mm.png").is_file()
+    assert "white_candidate" not in report and not (tmp_path/"candidate.png").exists()
     assert set(report["errors"])=={"arm","gripper","force","cam_wrist"}
     assert "rgb" not in report["cam_high"]
 
