@@ -1,0 +1,80 @@
+{
+  "history": [
+    {
+      "command": {
+        "tool": "point",
+        "u": 410,
+        "v": 470,
+        "height": 40
+      },
+      "status": "ok",
+      "height_mm": 40.0,
+      "gap_mm": 60.0,
+      "pad_N": [
+        0.0,
+        0.0
+      ]
+    },
+    {
+      "command": {
+        "tool": "grip",
+        "gap": 30
+      },
+      "status": "ok",
+      "height_mm": 40.03,
+      "gap_mm": 39.78,
+      "pad_N": [
+        4.58,
+        4.23
+      ]
+    },
+    {
+      "command": {
+        "tool": "shift",
+        "dx": 0,
+        "dy": 0,
+        "dz": 60
+      },
+      "status": "ok",
+      "height_mm": 99.93,
+      "gap_mm": 39.78,
+      "pad_N": [
+        4.4,
+        4.4
+      ]
+    },
+    {
+      "command": {
+        "tool": "finish"
+      },
+      "status": "finish",
+      "height_mm": 99.93,
+      "gap_mm": 39.78,
+      "pad_N": [
+        4.4,
+        4.4
+      ]
+    }
+  ],
+  "lift_mm": 59.76,
+  "bilateral": true,
+  "success": false,
+  "calls": [
+    {
+      "model": "deepseek-flash",
+      "tokens": 832
+    },
+    {
+      "model": "deepseek-flash",
+      "tokens": 893
+    },
+    {
+      "model": "deepseek-flash",
+      "tokens": 957
+    },
+    {
+      "model": "deepseek-flash",
+      "tokens": 1014
+    }
+  ]
+}

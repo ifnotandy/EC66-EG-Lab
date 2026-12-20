@@ -2,7 +2,7 @@
 import numpy as np
 import mujoco as mj
 from scipy.spatial.transform import Rotation as R
-from geometry import seed, solve
+from ik import seed, solve
 from memory_cell import Rejected
 from sim_model import HERE
 
