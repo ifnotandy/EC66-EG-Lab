@@ -12,7 +12,7 @@
 
 - 每轮 `station.query()` 只读探针重新采集两路 RGB + 对齐深度 + 状态，校验各路时间戳、序列号、形状、静止/碰撞/夹爪故障、力读数有效性。
 - 归一化像素坐标同历史约定：`u` 向右、`v` 向下，0..1000；frame_id 形如 `r01-cam_high-abcd1234`，只允许引用本轮 frame_id。
-- 模型 `deepseek-flash`，请求格式与 `flash-simulation:flash.py` 一致（system + user 文本 + 两个 image_url data URL，`response_format` json_object，`thinking` disabled，`max_tokens=300`）。密钥来自 `DEEPSEEK_API_KEY` 或隐藏输入，不落盘、不进日志。
+- 模型 `deepseek-flash`，请求格式参考 `git show flash-simulation:RUA实验室/EC66-adapter/onsite/flash.py`（历史改写后路径带前缀）中的 system + user 文本 + 两个 image_url data URL、`response_format` json_object、`thinking` disabled；本实现 `max_tokens=300`。密钥来自 `DEEPSEEK_API_KEY` 或隐藏输入，不落盘、不进日志。
 - 模型每次只输出一个 JSON 工具：`depth`（`depth_query.py` 查该帧该像素深度，检查空洞、邻域有效比例、过期，返回 `ok/reason/depth_mm/xyz_camera_m`）、`select_target`（只记录候选，`executable=false`，原因 `no_verified_calibration`）、`finish`、`abort`。非法 JSON、多余字段、未知相机、过期 frame_id、越界数值一律拒绝并记录原因。
 - 每次运行新建 `shadow_runs/日期时间/`（不读取旧目录，`exist_ok=False`）：每轮 `round-NN/` 含 `cam_high.png`、`cam_wrist.png`、`*_depth_mm.png`、`observation.json`、`transcript.jsonl`（原始回复、模型名、用量、校验结果、工具返回、拒绝原因），根目录 `summary.json`。
 - 无任何机械臂/夹爪命令路径；不改控制权、不写串口、不发运动指令。没有经核验标定时不产生可执行基座目标。
