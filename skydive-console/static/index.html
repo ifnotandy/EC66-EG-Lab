@@ -1,0 +1,146 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>EC66 机械臂操作台</title>
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' rx='7' fill='%233cc6ff'/><text x='16' y='23' font-size='16' font-family='monospace' font-weight='700' text-anchor='middle' fill='%2307131b'>E</text></svg>">
+<link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+<header class="topbar">
+  <div class="brand">
+    <span class="logo">EC66</span>
+    <h1>机械臂操作台</h1>
+    <span class="sub">点一次按钮 = 走一步 · 供人与 Skydive 点击</span>
+  </div>
+  <div class="badges">
+    <span class="badge" id="badge-backend">后端 …</span>
+    <span class="badge" id="badge-conn">连接中…</span>
+    <span class="badge" id="badge-robot">状态 …</span>
+    <span class="badge warn hidden" id="badge-warning">—</span>
+  </div>
+</header>
+
+<main>
+  <section class="stage">
+    <div class="cams">
+      <figure class="cam" id="cam-high-box">
+        <div class="cam-view">
+          <canvas id="cam-high" width="640" height="480" aria-label="俯视相机画面"></canvas>
+          <img id="cam-high-img" class="cam-img hidden" alt="俯视相机实拍画面">
+          <div class="cam-off hidden" id="cam-high-off">相机不可用</div>
+        </div>
+        <figcaption><b>CAM_HIGH</b><span>俯视相机</span><em id="cam-high-tag">合成示意</em></figcaption>
+      </figure>
+      <figure class="cam" id="cam-wrist-box">
+        <div class="cam-view">
+          <canvas id="cam-wrist" width="640" height="480" aria-label="腕部相机画面"></canvas>
+          <img id="cam-wrist-img" class="cam-img hidden" alt="腕部相机实拍画面">
+          <div class="cam-off hidden" id="cam-wrist-off">相机不可用</div>
+        </div>
+        <figcaption><b>CAM_WRIST</b><span>腕部相机</span><em id="cam-wrist-tag">合成示意</em></figcaption>
+      </figure>
+    </div>
+
+    <section class="card telemetry">
+      <div class="readouts big">
+        <div class="ro"><label>X 前后</label><div class="v"><b id="val-x">—</b><i>mm</i></div></div>
+        <div class="ro"><label>Y 左右</label><div class="v"><b id="val-y">—</b><i>mm</i></div></div>
+        <div class="ro"><label>Z 高度</label><div class="v"><b id="val-z">—</b><i>mm</i></div></div>
+        <div class="ro"><label>偏航 Yaw</label><div class="v"><b id="val-yaw">—</b><i>°</i></div></div>
+        <div class="ro"><label>夹爪开度</label><div class="v"><b id="val-grip">—</b><i>%</i></div></div>
+      </div>
+      <div class="readouts small">
+        <div class="ro sm"><label>J1</label><b id="val-j1">—</b></div>
+        <div class="ro sm"><label>J2</label><b id="val-j2">—</b></div>
+        <div class="ro sm"><label>J3</label><b id="val-j3">—</b></div>
+        <div class="ro sm"><label>J4</label><b id="val-j4">—</b></div>
+        <div class="ro sm"><label>J5</label><b id="val-j5">—</b></div>
+        <div class="ro sm"><label>J6</label><b id="val-j6">—</b></div>
+        <div class="chips">
+          <span class="chip">模式 <b id="val-mode">—</b></span>
+          <span class="chip">伺服 <b id="val-servo">—</b></span>
+          <span class="chip">夹持 <b id="val-obj">—</b></span>
+          <span class="chip">阶段 <b id="val-phase">—</b></span>
+        </div>
+      </div>
+      <p class="statusline" id="status-line">正在读取状态…</p>
+    </section>
+  </section>
+
+  <aside class="deck">
+    <section class="card stepcard">
+      <h2>步长 <small>每点一次移动的距离</small></h2>
+      <div class="steps" role="group" aria-label="步长选择">
+        <button class="step-btn" id="step-5" data-step="5" aria-label="步长 5 毫米">5<small>mm</small></button>
+        <button class="step-btn" id="step-10" data-step="10" aria-label="步长 10 毫米">10<small>mm</small></button>
+        <button class="step-btn" id="step-20" data-step="20" aria-label="步长 20 毫米">20<small>mm</small></button>
+        <button class="step-btn active" id="step-40" data-step="40" aria-label="步长 40 毫米">40<small>mm</small></button>
+        <button class="step-btn" id="step-80" data-step="80" aria-label="步长 80 毫米">80<small>mm</small></button>
+      </div>
+      <div class="speedrow">
+        <span class="lab">速度</span>
+        <div class="steps speeds" role="group" aria-label="速度选择">
+          <button class="step-btn speed-btn" id="speed-15" data-speed="15" aria-label="低速 15 毫米每秒">慢<small>15 mm/s</small></button>
+          <button class="step-btn speed-btn" id="speed-30" data-speed="30" aria-label="中速 30 毫米每秒">中<small>30 mm/s</small></button>
+          <button class="step-btn speed-btn" id="speed-60" data-speed="60" aria-label="高速 60 毫米每秒">快<small>60 mm/s</small></button>
+        </div>
+      </div>
+    </section>
+
+    <section class="card">
+      <h2>水平移动与旋转 <small>XY 平面 · 中心按钮绕 Z 转 15°</small></h2>
+      <div class="pad xy">
+        <button class="ctl up" id="btn-x-plus" data-action="x+" aria-label="前进 加 X">
+          <span class="arrow">▲</span><span class="t">前进</span><span class="ax">+X</span><span class="mm">40 mm</span>
+        </button>
+        <button class="ctl left" id="btn-y-plus" data-action="y+" aria-label="左移 加 Y">
+          <span class="arrow">◀</span><span class="t">左移</span><span class="ax">+Y</span><span class="mm">40 mm</span>
+        </button>
+        <div class="pad-center">
+          <button class="yaw" id="btn-yaw-plus" data-action="yaw+" aria-label="左转 加 Yaw 逆时针 15 度">
+            <span class="ys">↺</span><span class="yt">左转</span><span class="yx">+Yaw</span>
+          </button>
+          <button class="yaw" id="btn-yaw-minus" data-action="yaw-" aria-label="右转 减 Yaw 顺时针 15 度">
+            <span class="ys">↻</span><span class="yt">右转</span><span class="yx">−Yaw</span>
+          </button>
+        </div>
+        <button class="ctl right" id="btn-y-minus" data-action="y-" aria-label="右移 减 Y">
+          <span class="arrow">▶</span><span class="t">右移</span><span class="ax">−Y</span><span class="mm">40 mm</span>
+        </button>
+        <button class="ctl down" id="btn-x-minus" data-action="x-" aria-label="后退 减 X">
+          <span class="arrow">▼</span><span class="t">后退</span><span class="ax">−X</span><span class="mm">40 mm</span>
+        </button>
+      </div>
+    </section>
+
+    <section class="card">
+      <h2>垂直与夹爪 <small>Z 轴 / 夹取放下 / 开度</small></h2>
+      <div class="pad zg">
+        <button class="ctl zbtn upz" id="btn-z-plus" data-action="z+" aria-label="上升 加 Z">
+          <span class="arrow">▲</span><span class="t">上升</span><span class="ax">+Z</span><span class="mm">40 mm</span>
+        </button>
+        <button class="ctl zbtn downz" id="btn-z-minus" data-action="z-" aria-label="下降 减 Z">
+          <span class="arrow">▼</span><span class="t">下降</span><span class="ax">−Z</span><span class="mm">40 mm</span>
+        </button>
+        <button class="ctl grip close" id="btn-grip-close" data-action="grip_close" aria-label="夹取 闭合夹爪">
+          <span class="t">夹取</span><span class="ax">闭合夹爪</span>
+        </button>
+        <button class="ctl grip open" id="btn-grip-open" data-action="grip_open" aria-label="松开 张开夹爪">
+          <span class="t">松开</span><span class="ax">张开夹爪</span>
+        </button>
+        <label class="grip-slider" for="grip-range">
+          <span class="gs-label">夹爪开度 <small>0 夹紧 · 100 张开</small></span>
+          <input type="range" id="grip-range" min="0" max="100" step="5" value="100" aria-label="夹爪开度百分比">
+          <output id="grip-range-val">100%</output>
+        </label>
+      </div>
+    </section>
+
+  </aside>
+</main>
+
+<script src="/static/app.js"></script>
+</body>
+</html>
