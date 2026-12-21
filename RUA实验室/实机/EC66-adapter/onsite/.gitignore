@@ -4,3 +4,4 @@ __pycache__/
 .env
 station_runs/
 shadow_runs/
+motion_runs/

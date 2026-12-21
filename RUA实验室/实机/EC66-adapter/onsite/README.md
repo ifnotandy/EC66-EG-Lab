@@ -17,6 +17,16 @@
 - 每次运行新建 `shadow_runs/日期时间/`（不读取旧目录，`exist_ok=False`）：每轮 `round-NN/` 含 `cam_high.png`、`cam_wrist.png`、`*_depth_mm.png`、`observation.json`、`transcript.jsonl`（原始回复、模型名、用量、校验结果、工具返回、拒绝原因），根目录 `summary.json`。
 - 无任何机械臂/夹爪命令路径；不改控制权、不写串口、不发运动指令。没有经核验标定时不产生可执行基座目标。
 
+## 受控运动后端（B/C 部分，2026-12-21 起）
+
+`motion.py`（Windows 端）经 SSH 把单条受控命令交给 Ubuntu 端 `motion_probe.py`，每次动作前后读状态并写回执到 `motion_runs/<时间>/`（gitignored）：
+- `python -B motion.py status` 读取机械臂与夹爪状态
+- `python -B motion.py jog --dx 0 --dy 0 --dz 10 --speed 5` 平移点动，单次限幅 `|各轴|≤10 mm`、总位移 `2–10 mm`、速度 `2.5–5 mm/s`（≤4 s）、关节变化 `≤5°`、URDF 限位余量 `≥3°`、URDF 正解与控制柜法兰差 `≤5 mm`，走 TT（`tt_init 40/10/0.3`、`tt_set_current`、`tt_put` 100 Hz、`tt_clear`），运动中每 20 点查碰撞与状态，异常发 `stop`
+- `python -B motion.py gripper 900` 夹爪移动（0–1000，单次最多改变 500）
+- `python -B motion.py stop` 软停止（未实测）
+
+实测（12-21，5 mm/s）：+Z 10 mm 实测 +9.90 mm；±Y 5 mm 误差 ≤0.11 mm；状态回到 `state=0 / mode=2 / collision=0 / tt=0`。夹爪全行程 0–1000 与位置反馈正常（1000 为闭合到位；闭合中途遇物报状态 5）。`test_motion.py` 8 项离线测试通过。
+
 ## 本地测试
 
 虚拟环境执行：
