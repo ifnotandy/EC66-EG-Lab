@@ -25,7 +25,7 @@
 - `python -B motion.py gripper 900` 夹爪移动（0–1000，单次最多改变 500）
 - `python -B motion.py stop` 软停止（未实测）
 
-实测（12-21，5 mm/s）：+Z 10 mm 实测 +9.90 mm；±Y 5 mm 误差 ≤0.11 mm；状态回到 `state=0 / mode=2 / collision=0 / tt=0`。夹爪全行程 0–1000 与位置反馈正常（1000 为闭合到位；闭合中途遇物报状态 5）。`test_motion.py` 8 项离线测试通过。
+实测（12-21，5 mm/s）：+Z 10 mm 实测 +9.90 mm；±Y 5 mm 误差 ≤0.11 mm；状态回到 `state=0 / mode=2 / collision=0 / tt=0`。夹爪位置反馈准确（500→498、100→99、0→0），腕部图像确认 `0=夹紧闭合、1000=张开`（`gripper.py` 的 MOTION_STATE 文本不可靠，1000 报“闭合到位”）。`test_motion.py` 8 项离线测试通过。
 
 ## 本地测试
 
